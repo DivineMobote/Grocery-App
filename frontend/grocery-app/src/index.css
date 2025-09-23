@@ -1,0 +1,4 @@
+.search-item, .list-item{
+  border: 2px solid black;
+  width: fit-content;
+}
