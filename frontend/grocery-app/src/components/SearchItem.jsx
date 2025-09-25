@@ -5,6 +5,8 @@ import {ListContext} from '../context/ListContext'
 
 const SearchItem = (props) => {
     const {id, itemName} = props.data;
+
+    
     const { addToList } = useContext(ListContext);
     return(
         <div className='search-item'>

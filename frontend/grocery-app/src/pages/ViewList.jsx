@@ -10,7 +10,7 @@ const ViewList = () => {
   return (
     <div>
       <p>Your list:</p>
-      {items.map((item) => (<ListItem data={item}/>))}
+      {items.map((item) => (<ListItem key={item} data={item}/>))}
       <button>Calculate!</button>
     </div>
 );

@@ -7,7 +7,7 @@
   display: flex;
   justify-content: space-between;
   border: 2px solid black;
-  width: 10%;
+  width: 20%;
 }
 
 .search-item p{padding: 0 3px;}
