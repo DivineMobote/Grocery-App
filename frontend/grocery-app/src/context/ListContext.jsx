@@ -19,6 +19,7 @@ export const ListContextProvider = (props) => {
     const removeFromList = (itemId) => {
         setListItems((prev) => {
             var newItems = prev.items;
+            //if the value is found in the list, remove it.
             if(newItems.includes(itemId)){
                 newItems.splice(newItems.indexOf(itemId), 1);
             }
