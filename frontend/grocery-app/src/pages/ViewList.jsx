@@ -1,21 +1,16 @@
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import React from 'react'; 
+import ListItem from '../components/ListItem'
+import {ListContext} from '../context/ListContext'
 
-function ListItem(){
-    return(
-        <div className='list-item'>
-            <p>hi, im a list item!</p>
-        </div>
-    );
-}
 
 const ViewList = () => {
+  const { listItems } = useContext(ListContext);
+  var items = listItems.items;
   return (
     <div>
       <p>Your list:</p>
-      <ListItem />
-      <ListItem />
-      <ListItem />
+      {items.map((item) => (<ListItem data={item}/>))}
       <button>Calculate!</button>
     </div>
 );
