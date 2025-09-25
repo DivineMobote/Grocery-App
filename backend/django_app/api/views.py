@@ -27,6 +27,10 @@ class GroceryItemViewSet(viewsets.ModelViewSet):
             queryset = queryset.order_by('brand')
         elif sort == '-brand':
             queryset = queryset.order_by('-brand')
+        elif sort == 'price':
+            queryset = queryset.order_by('price')
+        elif sort == '-price':
+            queryset = queryset.order_by('-price')
         return queryset
 
     @action(detail=False, methods=['get'])
@@ -50,6 +54,10 @@ class GroceryItemViewSet(viewsets.ModelViewSet):
             items = items.order_by('brand')
         elif sort == '-brand':
             items = items.order_by('-brand')
+        elif sort == 'price':
+            items = items.order_by('price')
+        elif sort == '-price':
+            items = items.order_by('-price')
         
         serializer = self.get_serializer(items, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
