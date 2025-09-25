@@ -1,6 +1,5 @@
 from django.db import models
 
-# Create your models here.
 class Store(models.Model):
     name = models.CharField(max_length=100)
     zip = models.IntegerField()
@@ -8,16 +7,20 @@ class Store(models.Model):
     hour_open = models.TimeField()
     hour_close = models.TimeField()
 
+    class Meta:
+        db_table = 'api_store'  
     def __str__(self):
         return self.name
 
-
 class GroceryItem(models.Model):
-    store_id = models.ForeignKey(Store, on_delete=models.CASCADE)
+    store_id = models.ForeignKey(Store, on_delete=models.CASCADE, related_name='items')
     name = models.CharField(max_length=50)
     brand = models.CharField(max_length=50)
-    price = models.DecimalField(decimal_places=2, max_digits=2)
+    price = models.DecimalField(max_digits=10, decimal_places=2)  # Updated
     availability = models.PositiveIntegerField()
+
+    class Meta:
+        db_table = 'api_groceryitem'  # Ensure table name matches MySQL
 
     def __str__(self):
         return self.name

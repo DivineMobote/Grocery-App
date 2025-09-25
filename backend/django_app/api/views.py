@@ -16,18 +16,40 @@ class GroceryItemViewSet(viewsets.ModelViewSet):
     queryset = GroceryItem.objects.all()
     serializer_class = GroceryItemSerializers
 
+    def get_queryset(self):
+        """
+        Handle sorting for the list endpoint (/api/grocery-items/).
+        Supports ?sort=brand for ascending or ?sort=-brand for descending.
+        """
+        queryset = super().get_queryset()
+        sort = self.request.query_params.get('sort', None)
+        if sort == 'brand':
+            queryset = queryset.order_by('brand')
+        elif sort == '-brand':
+            queryset = queryset.order_by('-brand')
+        return queryset
 
     @action(detail=False, methods=['get'])
     def search(self, request):
-        query = request.query_params.get('q', '')  # Get search query from URL (e.g., ?q=milk)
+        """
+        Search grocery items by name or brand with optional sorting.
+        Example: /api/grocery-items/search/?q=milk&sort=brand
+        """
+        query = request.query_params.get('q', '')
+        sort = request.query_params.get('sort', None)
+        
         if query:
-            # Case-insensitive search on name and brand
             items = GroceryItem.objects.filter(
                 Q(name__icontains=query) | Q(brand__icontains=query)
             )
         else:
-            # Return all items if no query
             items = GroceryItem.objects.all()
+        
+        # Apply sorting if specified
+        if sort == 'brand':
+            items = items.order_by('brand')
+        elif sort == '-brand':
+            items = items.order_by('-brand')
         
         serializer = self.get_serializer(items, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
