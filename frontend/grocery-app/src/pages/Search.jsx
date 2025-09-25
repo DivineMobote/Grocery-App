@@ -1,19 +1,24 @@
-import { useState } from 'react'
+import { useState } from 'react';
 import React from 'react'; 
-import SearchItem from '../components/SearchItem'
-import {ITEMS} from '../items'
+import SearchResults from '../components/SearchResults';
 
 const Search = () => {
-    //TODO: Replace the search items in search-item-container with a component
-    // that takes the input from that search bar and displays matches
+  const [query, setQuery] = useState("");
+
   return (
     <div>
-        <input type='text' placeholder='Search...'></input>
-        <div className='search-item-container'>
-            {ITEMS.map((item) => (<SearchItem key={item.id} data={item}/>))}
-        </div>
+      <input 
+        type="text" 
+        placeholder="Search..."
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      
+      {/* Pass the query down to SearchResults */}
+      <SearchResults query={query} />
     </div>
-);
+  );
 }
 
-export default Search
+export default Search;
+
