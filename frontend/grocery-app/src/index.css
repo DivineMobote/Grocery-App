@@ -1,4 +1,16 @@
+.search-item-container{
+  display: flex;
+  flex-direction: column;
+}
+
 .search-item, .list-item{
+  display: flex;
+  justify-content: space-between;
   border: 2px solid black;
-  width: fit-content;
+  width: 10%;
+}
+
+.search-item p{padding: 0 3px;}
+.search-item button{
+  margin: auto 5%;
 }
