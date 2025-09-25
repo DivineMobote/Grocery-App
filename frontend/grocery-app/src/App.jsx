@@ -1,0 +1,23 @@
+import { useState } from 'react'
+import './App.css'
+import { Routes, Route } from 'react-router-dom'
+import Search from './pages/Search'
+import ViewList from './pages/ViewList'
+import Navbar from './components/Navbar'
+import {ListContextProvider} from './context/ListContext'
+
+function App() {
+  return (
+    <div>
+      <ListContextProvider>
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<Search/>}></Route>
+          <Route path="/list" element={<ViewList/>}></Route>
+        </Routes>
+      </ListContextProvider>
+    </div>
+)
+}
+
+export default App
