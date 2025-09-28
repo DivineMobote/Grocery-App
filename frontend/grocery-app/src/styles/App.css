@@ -1,0 +1,156 @@
+:root{
+  --accent: rgb(147, 230, 255);
+  --accent-light: rgb(197, 241, 254);
+  --accent-white: rgb(235, 250, 255);
+  --dark: rgb(23, 32, 98);
+  --dark-light: rgb(36, 47, 133);
+}
+
+/*Item Feedback*/
+.feedback {
+  margin: 8px 5px 12px;
+  padding: 8px 10px;
+  border: 1px solid #d6e9c6;
+  background: #eaf7e4;
+  color: #2f6b2f;
+  border-radius: 6px;
+  position: absolute;
+  width:90vw;
+}
+
+.feedback-close {
+  position: absolute;
+  right: 8px;
+  top: 4px;
+  border: none;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/*Navbar*/
+.navbar {
+  margin: 0;
+  background-color: var(--accent);
+}
+
+.navbar img{
+  width: 2rem;
+  padding-bottom: 0.3rem;
+}
+
+.navbar ul{
+  margin: 0;
+  display:flex;
+  list-style: none;
+  justify-self: right;
+}
+
+.navbar li {
+  display:flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0.5rem;
+  text-align: center;
+}
+
+.navbar-link{
+  width: 10vw;
+  text-wrap: pretty;
+  align-self: center;
+  height: stretch;
+}
+
+.navbar-link a{
+  display: block;
+  height: stretch;
+  color: black;
+  text-decoration: none;
+  padding: 0;
+}
+
+.navbar-link:hover{
+  background-color: var(--accent-light);
+}
+
+/*Search Area*/
+.search-area{
+  display: flex;
+  flex-direction: column;
+}
+
+/*Search Bar*/
+.search-bar{
+  display: block;
+  margin: 0 auto;
+  margin-top: 3rem;
+  width: 50vw;
+  height: 10vh;
+  border-radius: 10px;
+}
+
+/*Search Items*/
+.search-item-container, .list-item-container{
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 45vw;
+}
+
+
+.search-item, .list-item {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border: 2px solid black;
+  border-top: 0;
+  background-color: var(--accent-white);
+}
+
+
+.search-item p, .list-item p{padding: 0 3px;}
+
+.search-item button, .list-item button{
+  display: block;
+  margin: auto 5%;
+  height: 5vh;
+  width: 8vh;
+  border: 0;
+  background-color: var(--dark);
+  color: white;
+  font-size: x-large;
+}
+
+.search-item button:hover, .list-item button:hover {
+  background-color: var(--dark-light);
+}
+
+/*List Items*/
+
+.list-item-container h2{
+  text-align: center;
+}
+
+.list-item{
+  border: 2px black solid;
+  margin: 5px;
+}
+
+.list-item button{
+  font-size: small;
+}
+
+.calculate-button{
+  display: block;
+  margin: 0.5rem auto;
+  border: 0;
+  padding: 5px;
+  background-color: var(--dark);
+  color: white;
+  font-size: x-large;
+}
+
+.calculate-button:hover {
+  background-color: var(--dark-light);
+}

@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import SearchResults from '../components/SearchResults';
 import { ListContext } from '../context/ListContext';
+import '../styles/App.css'
 
 const Search = () => {
   const [query, setQuery] = useState("");
@@ -8,7 +9,7 @@ const Search = () => {
   const { feedback, setFeedback } = useContext(ListContext);
 
   return (
-    <div>
+    <div className="search-area">
       {/* Feedback banner  */}
       {feedback && (
         <div className="feedback">
@@ -28,6 +29,7 @@ const Search = () => {
         placeholder="Search..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
+        className="search-bar"
       />
 
       <SearchResults query={query} />
