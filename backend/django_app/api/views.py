@@ -1,11 +1,12 @@
 from django.shortcuts import render
 from rest_framework import viewsets
+from rest_framework.views import APIView
 from rest_framework.decorators import action  # Added for @action
 from rest_framework.response import Response
 from rest_framework import status
 from django.db.models import Q  # Added for Q
-from .models import Store, GroceryItem
-from .serializers import StoreSerializers, GroceryItemSerializers
+from .models import Store, GroceryItem, Item
+from .serializers import StoreSerializers, GroceryItemSerializers, GroceryListSerializer
 
 # Create your views here.
 class StoreViewSet(viewsets.ModelViewSet):
@@ -96,3 +97,37 @@ class GroceryItemViewSet(viewsets.ModelViewSet):
             },
             status = status.HTTP_200_OK
         )
+
+ 
+class SortListView(APIView):
+    queryset = Store.objects.all()
+
+    def post(self, request):
+        serializer = GroceryListSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        items = serializer.validated_data['items']
+
+        store_totals = []
+
+        for store in Store.objects.all():
+            total = 0
+            missing_items = False 
+
+            for item_name in items:
+                try:
+                    item = Item.objects.get(name=item_name)
+                    grocery_item = GroceryItem.objects.get(store_id=store.id, item_id=item.id)
+                    total += grocery_item.price
+                except(GroceryItem.DoesNotExist):
+                    missing_items = True
+                    break
+            
+            if not missing_items:
+                store_totals.append({
+                    'store': store.name,
+                    'address': store.address,
+                    'total_price': total
+                })
+
+        sorted_totals = sorted(store_totals, key=lambda x: x['total_price'])
+        return Response(sorted_totals)

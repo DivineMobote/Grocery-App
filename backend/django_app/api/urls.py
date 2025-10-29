@@ -1,12 +1,15 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import StoreViewSet, GroceryItemViewSet
+from .views import StoreViewSet, GroceryItemViewSet, SortListView
+from api import views
 
 router = DefaultRouter()
 router.register(r'stores', StoreViewSet)
 router.register(r'grocery-items', GroceryItemViewSet)
 
 
+
 urlpatterns = [
-    path('api/', include(router.urls))
+    path('api/', include(router.urls)),
+    path('api/sort-lists/', SortListView.as_view(), name="sort-lists")
 ]

@@ -2,3 +2,19 @@ body{
     margin: 0;
     padding: 0;    
 }
+
+.list-page {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+#total-page {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: center;
+}
