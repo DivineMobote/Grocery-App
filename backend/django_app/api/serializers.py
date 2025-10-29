@@ -7,6 +7,20 @@ class StoreSerializers(serializers.ModelSerializer):
         fields = '__all__'
 
 class GroceryItemSerializers(serializers.ModelSerializer):
+    price_display = serializers.SerializerMethodField()
+    availability_display = serializers.SerializerMethodField()
+
     class Meta:
         model = GroceryItem
         fields = '__all__'
+
+    def get_price_display(self, obj):
+        return obj.price if obj.price is not None else "Not available"
+    
+    def get_availability_display(self, obj):
+        if obj.availability is None:
+            return "Not available"
+        elif obj.availability == 0:
+            return "Out of Stock"
+        else:
+            return f"In Stock ({obj.availability})"
