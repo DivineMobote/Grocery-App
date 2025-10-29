@@ -239,3 +239,24 @@
   margin-left: 6px;
 }
 
+/* Total Page*/
+#total-page {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+#total-box {
+  margin-top: 50px;
+  padding: 10px;
+  width: 40%;
+  border: 3px solid black;
+  text-align: center;
+  background-color: var(--accent-white);
+}
+
+#total-box p {
+  font-size: 18pt;
+  text-align: left;
+}

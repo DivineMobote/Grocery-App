@@ -12,21 +12,32 @@ const ViewList = () => {
   const items = listItems.items;
   const navigate = useNavigate();
 
+  // A click event handler for the calculate button.
   const calculateButtonClickHandler = async () => {
-    const itemNames = [];
+    const itemNames = []; // An array to store the name of each item currently on the user's grocery list.
+
+    // For each item on the grocery list, add the item's name to the itemNames array.
     for(let i = 0; i < items.length; i++) {
       let itemName = ITEMS[items[i]].itemName;
       itemNames.push(itemName);
     }
-    console.log("Sending items:", itemNames);
+    // Used for testing, can be deleted for final deployment.
+    //console.log("Sending items:", itemNames);
 
+    // Try catch block to send post request containing itemNames array.
     try {
+      // Send post request with axios and store backend response in response variable. The response should be an array of store objects.
       const response = await axios.post(`${import.meta.env.VITE_API_URL}sort-lists/`, {items: itemNames});
+
+      // Assign the store with the lowest total (response.data[0]) to cheapestStore.
       const cheapestStore = response.data[0];
+
+      // Use navigate to send the cheapest store the ViewTotal page.
       navigate('/total', { state: { cheapestStore} });
-      console.log("Store:" , cheapestStore);
-      console.log("Response: ", response.data);
+      //console.log("Store:" , cheapestStore);
+      //console.log("Response: ", response.data);
     }
+    // Catch error if an error occurs while sending request, display error.
     catch (error) {
       console.error('Error fetching prices: ', error);
     }
