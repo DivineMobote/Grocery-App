@@ -61,3 +61,38 @@ class GroceryItemViewSet(viewsets.ModelViewSet):
         
         serializer = self.get_serializer(items, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    @action(detail = False, methods = ['get'], url_path = 'by-store/(?P<store_id>[^/.]+)')
+    def by_store(self, request, store_id = None):
+        """
+        Display grocery items filtered by selected store.
+        Example: /api/grocery-items/by-store/1/
+        """
+        try:
+            store = Store.objects.get(pk = store_id)
+        except Store.DoesNotExist:
+            return Response(
+                {"Message": "Selected store does not exist."},
+                status = status.HTTP_404_NOT_FOUND
+            )
+        items = GroceryItem.objects.filter(store_id = store)
+
+        if not items.exists():
+            return Response(
+                {
+                    "Message": f"Price data for {store.name} is not available.", 
+                    "store_selected": store.name,
+                    "data": "Previous store data remains visible."
+                },
+                status = status.HTTP_200_OK
+            )
+        
+        serializer = self.get_serializer(items, many = True)
+        return Response(
+            {
+                "Message": f"Now viewing prices from {store.name}.",
+                "store_selected": store.name,
+                "data": serializer.data
+            },
+            status = status.HTTP_200_OK
+        )
