@@ -6,12 +6,16 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.db.models import Q  # Added for Q
 from .models import Store, GroceryItem, Item
-from .serializers import StoreSerializers, GroceryItemSerializers, GroceryListSerializer
+from .serializers import StoreSerializers, GroceryItemSerializers, GroceryListSerializer, ItemSerializer
 
 # Create your views here.
 class StoreViewSet(viewsets.ModelViewSet):
     queryset = Store.objects.all()
     serializer_class = StoreSerializers
+
+class ItemViewSet(viewsets.ModelViewSet):
+    queryset = Item.objects.all()
+    serializer_class = ItemSerializer
 
 class GroceryItemViewSet(viewsets.ModelViewSet):
     queryset = GroceryItem.objects.all()

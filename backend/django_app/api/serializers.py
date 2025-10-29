@@ -33,3 +33,7 @@ class GroceryListSerializer(serializers.Serializer):
 class ItemSerializer(serializers.ModelSerializer):
     model = Item
     fiels = '__all__'
+
+    class Meta:
+        model = Item
+        fields = '__all__'
