@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import GroceryItem, Store
+from .models import GroceryItem, Store, Item
 
 class StoreSerializers(serializers.ModelSerializer):
     class Meta:
@@ -24,3 +24,16 @@ class GroceryItemSerializers(serializers.ModelSerializer):
             return "Out of Stock"
         else:
             return f"In Stock ({obj.availability})"
+    
+
+class GroceryListSerializer(serializers.Serializer):
+    items = serializers.ListField(child=serializers.CharField())
+
+
+class ItemSerializer(serializers.ModelSerializer):
+    model = Item
+    fiels = '__all__'
+
+    class Meta:
+        model = Item
+        fields = '__all__'

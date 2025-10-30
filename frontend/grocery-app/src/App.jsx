@@ -3,6 +3,7 @@ import './styles/App.css'
 import { Routes, Route } from 'react-router-dom'
 import Search from './pages/Search'
 import ViewList from './pages/ViewList'
+import ViewTotal from './pages/ViewTotal'
 import Navbar from './components/Navbar'
 import {ListContextProvider} from './context/ListContext'
 
@@ -14,6 +15,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Search/>}></Route>
           <Route path="/list" element={<ViewList/>}></Route>
+          <Route path="/total" element={<ViewTotal/>}></Route>
         </Routes>
       </ListContextProvider>
     </div>
