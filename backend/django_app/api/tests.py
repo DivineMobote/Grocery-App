@@ -2,34 +2,18 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
-from .models import Store, GroceryItem
+from .models import Store, GroceryItem, Item
 from datetime import time
 
 class StoreCRUDTests(TestCase):
     def setUp(self):
         self.client = APIClient()
-        self.store_data = {
-            "name": "Test Store",
-            "zip": 12345,
-            "address": "1234 First St.",
-            "latitude": 11.46966,
-            "longitude": -146.63588,
-            "hour_open": "06:00:00",
-            "hour_close": "10:00:00"
-        }
+        self.store_data = {"name": "Test Store", "zip": 12345, "address": "1234 First St.", "latitude": 11.46966, "longitude": -146.63588, "hour_open": "06:00:00", "hour_close": "10:00:00"}
         self.store = Store.objects.create(**self.store_data)
         self.store_url = reverse('store-list')
 
     def test_create_store(self):
-        new_store_data = {
-            "name": "New Store",
-            "zip": 11111,
-            "address": "123 Second St.",
-            "latitude": 21.33050,
-            "longitude": 135.06505,
-            "hour_open": "05:00:00",
-            "hour_close": "11:00:00"
-        }
+        new_store_data = {"name": "New Store", "zip": 11111, "address": "123 Second St.", "latitude": 21.33050, "longitude": 135.06505, "hour_open": "05:00:00", "hour_close": "11:00:00"}
         response = self.client.post(self.store_url, new_store_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Store.objects.count(), 2)
@@ -55,20 +39,18 @@ class StoreCRUDTests(TestCase):
         self.assertEqual(Store.objects.count(), 0)
 
 
-class GroceryItemCRUDTests(TestCase):
+class ItemCRUDTests(TestCase):
     def setUp(self):
         self.client = APIClient()
-        self.store = Store.objects.create(name="CRUD Store")
-        self.item_data = {"name": "Test Item", "brand": "BrandA", "price": 2.99, "availability": 5, "store_id": self.store}
-        self.item = GroceryItem.objects.create(**self.item_data)
-        self.item_url = reverse('groceryitem-list')
+        self.item_data = {"name": "Test Item"}
+        self.item = Item.objects.create(**self.item_data)
+        self.item_url = reverse('item-list')
 
     def test_create_item(self):
-        new_store = Store.objects.create(name="New Store")
-        new_item_data = {"name": "New Item", "brand": "BrandB", "price": 1.99, "availability": 3, "store_id": new_store.id}
+        new_item_data = {"name": "New Item"}
         response = self.client.post(self.item_url, new_item_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(GroceryItem.objects.count(), 2)
+        self.assertEqual(Item.objects.count(), 2)
 
     def test_read_item_list(self):
         response = self.client.get(self.item_url)
@@ -76,7 +58,7 @@ class GroceryItemCRUDTests(TestCase):
         self.assertIn("Test Item", str(response.data))
 
     def test_update_item(self):
-        update_url = reverse('groceryitem-detail', kwargs={'pk': self.item.pk})
+        update_url = reverse('item-detail', kwargs={'pk': self.item.pk})
         updated_data = self.item_data.copy()
         updated_data["name"] = "Updated Item"
         response = self.client.put(update_url, updated_data, format='json')
@@ -85,29 +67,102 @@ class GroceryItemCRUDTests(TestCase):
         self.assertEqual(self.item.name, "Updated Item")
 
     def test_delete_item(self):
-        delete_url = reverse('groceryitem-detail', kwargs={'pk': self.item.pk})
+        delete_url = reverse('item-detail', kwargs={'pk': self.item.pk})
+        response = self.client.delete(delete_url)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(Item.objects.count(), 0)
+
+class GroceryItemCRUDTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.store = Store.objects.create(name ="Store 1", zip = 12345, address = "123 First St.", latitude = 11.46966, longitude = -146.63588, hour_open = "06:00:00", hour_close = "10:00:00")
+        self.pear = Item.objects.create(name="Pear")
+        self.peach = Item.objects.create(name="Peach")
+        self.grocery_item_data = {"store_id": self.store, "item_id": self.pear, "price": 2.0, "name": "Pear", "availability": 15, "brand": "Test Brand"}
+        self.grocery_item = GroceryItem.objects.create(**self.grocery_item_data)
+        self.grocery_item_url = reverse('groceryitem-list')
+
+    def test_create_grocery_item(self):
+        new_grocery_item_data = {"store_id": self.store.id, "item_id": self.peach.id, "price": 1.0, "name": "Peach", "availability": 15, "brand": "Test Brand"}
+        response = self.client.post(self.grocery_item_url, new_grocery_item_data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(GroceryItem.objects.count(), 2)
+    
+    def test_read_grocery_item_list(self):
+        response = self.client.get(self.grocery_item_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("Pear", str(response.data))
+
+    def test_update_grocery_item(self):
+        update_url = reverse('groceryitem-detail', kwargs={'pk': self.grocery_item.pk})
+        updated_data = self.grocery_item_data.copy()
+        updated_data['name'] = "Updated Grocery Item"
+        updated_data['store_id'] = self.store.id
+        updated_data['item_id'] = self.pear.id
+        response = self.client.put(update_url, updated_data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.grocery_item.refresh_from_db()
+        self.assertEqual(self.grocery_item.name, "Updated Grocery Item")
+
+    def test_delete_grocery_item(self):
+        delete_url = reverse('groceryitem-detail', kwargs={'pk': self.grocery_item.pk})
         response = self.client.delete(delete_url)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(GroceryItem.objects.count(), 0)
 
+
+class SortListViewTest(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        # Create test items
+        self.pear = Item.objects.create(name="Pear")
+        self.peach = Item.objects.create(name="Peach")
+        # Create test stores
+        self.store_1 = Store.objects.create(name ="Store 1", zip = 12345, address = "123 First St.", latitude = 11.46966, longitude = -146.63588, hour_open = "06:00:00", hour_close = "10:00:00")
+        self.store_2 = Store.objects.create(name = "Store 2", zip =  11111, address = "123 Second St.", latitude = 21.33050, longitude = 135.06505, hour_open = "05:00:00", hour_close = "11:00:00")
+        # Create test grocery item data
+        grocery_item_data_1 = {"store_id": self.store_1, "item_id": self.pear, "price": 2.0, "name": "Pear", "availability": 15, "brand": "Test Brand"}
+        grocery_item_data_2 = {"store_id": self.store_1, "item_id": self.peach, "price": 1.0, "name": "Peach", "availability": 15, "brand": "Test Brand"}
+        grocery_item_data_3 = {"store_id": self.store_2, "item_id": self.pear, "price": 3.0, "name": "Pear", "availability": 15, "brand": "Test Brand"}
+        grocery_item_data_4 = {"store_id": self.store_2, "item_id": self.peach, "price": 2.0, "name": "Peach", "availability": 15, "brand": "Test Brand"}
+        # Create test GroceryItems
+        GroceryItem.objects.create(**grocery_item_data_1)
+        GroceryItem.objects.create(**grocery_item_data_2)
+        GroceryItem.objects.create(**grocery_item_data_3)
+        GroceryItem.objects.create(**grocery_item_data_4)
+
+    def test_sort_list_view(self):
+        url = reverse('sort-lists')
+        data = {"items": ["Pear", "Peach"]}
+        response = self.client.post(url, data, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 2)
+
+        self.assertEqual(response.data[0]['store'], "Store 1")
+        self.assertEqual(response.data[1]['store'], "Store 2")
+
+
 class StoreSelectionTests(APITestCase):
     def setUp(self):
-        self.store_a = Store.objects.create(name="Harris Teeter", location="Charlotte")
-        self.store_b = Store.objects.create(name="Target", location="Charlotte")
-        self.store_empty = Store.objects.create(name="Aldi", location="Charlotte")  # no items
+        self.store_a = Store.objects.create(name ="Store 1", zip = 12345, address = "123 First St.", latitude = 11.46966, longitude = -146.63588, hour_open = "06:00:00", hour_close = "10:00:00")
+        self.store_b = Store.objects.create(name = "Store 2", zip =  11111, address = "123 Second St.", latitude = 21.33050, longitude = 135.06505, hour_open = "05:00:00", hour_close = "11:00:00")
+        self.store_empty = Store.objects.create(name = "Store 3", zip =  22222, address = "456 Second St.", latitude = 27.33050, longitude = 125.06505, hour_open = "05:00:00", hour_close = "11:00:00")  # no items
+
+        self.milk = Item.objects.create(name="Milk")
 
         GroceryItem.objects.create(
-            store_id=self.store_a, name="Milk", brand="Horizon", price=3.50, availability=10
+            store_id=self.store_a, name="Milk", brand="Horizon", price=3.50, availability=10, item_id = self.milk
         )
         GroceryItem.objects.create(
-            store_id=self.store_b, name="Milk", brand="Great Value", price=3.50, availability=20
+            store_id=self.store_b, name="Milk", brand="Great Value", price=3.50, availability=20, item_id = self.milk
         )
 
     def test_switch_store_shows_correct_data(self):
         url = f"/api/grocery-items/by-store/{self.store_b.id}/"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertIn("Now viewing prices from", response.data["message"])
+        self.assertIn("Now viewing prices from", response.data["Message"])
         self.assertEqual(response.data["store_selected"], self.store_b.name)
         self.assertGreater(len(response.data["data"]), 0)
 
@@ -115,21 +170,20 @@ class StoreSelectionTests(APITestCase):
         url = f"/api/grocery-items/by-store/{self.store_a.id}/"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["store_selected"], "Harris Teeter")
-        self.assertIn("Now viewing prices from", response.data["message"])
+        self.assertEqual(response.data["store_selected"], "Store 1")
+        self.assertIn("Now viewing prices from", response.data["Message"])
 
-    def test_store_with_no_data(self):
         url = f"/api/grocery-items/by-store/{self.store_empty.id}/"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertIn("Price data for", response.data["message"])
+        self.assertIn("Price data for", response.data["Message"])
         self.assertIn("Previous store data remains visible", str(response.data))
 
     def test_invalid_store(self):
         url = "/api/grocery-items/by-store/999/"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        self.assertIn("does not exist", response.data["message"])
+        self.assertIn("does not exist", response.data["Message"])
 
     def test_default_store_view(self):
         url = "/api/grocery-items/"
