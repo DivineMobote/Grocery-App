@@ -5,6 +5,7 @@ import '../styles/App.css'
 import listIcon from '../assets/listview.png'
 import searchIcon from '../assets/search.png'
 import pinIcon from '../assets/pin.png'
+import storesIcon from '../assets/Stores.png'
 import { useZip } from '../context/ZipContext'
 
 
@@ -50,6 +51,7 @@ const Navbar = () => {
       <ul>
         <div className='navbar-link'><Link to="/"><li><img src={searchIcon}></img>Search</li></Link></div>
         <div className='navbar-link'><Link to="/list"><li><img src={listIcon}></img>View List</li></Link></div>
+        <div className='navbar-link'><Link to="/stores"><li><img src={storesIcon} alt="stores icon" />Stores</li></Link></div>
       </ul>
     </div>
   
