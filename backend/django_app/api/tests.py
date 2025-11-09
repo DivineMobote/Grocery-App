@@ -4,6 +4,9 @@ from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 from .models import Store, GroceryItem, Item
 from datetime import time
+from unittest.mock import patch
+from types import SimpleNamespace
+from .models import Store
 
 class StoreCRUDTests(TestCase):
     def setUp(self):
@@ -191,3 +194,83 @@ class StoreSelectionTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertGreaterEqual(len(response.data), 1)
 
+# ------ DISTANCE/ZIP TESTS------
+
+# Fake zip record that mimics pgeocode's return (has .latitude and .longitude)
+def _fake_zip_record():
+    return SimpleNamespace(latitude=35.0000, longitude=-80.0000)  
+
+# Tests for distance-based store endpoints
+class StoreDistanceAPITests(APITestCase):
+    def setUp(self):
+        # Stores with known distances from the fake ZIP
+        self.alpha = Store.objects.create(
+            name="Alpha Market",
+            zip=99999, address="Alpha Rd",
+            latitude=35.0000, longitude=-80.0000,
+            hour_open="06:00:00", hour_close="23:00:00",
+        )
+        self.bravo = Store.objects.create(
+            name="Bravo Foods",
+            zip=99998, address="Bravo Blvd",
+            latitude=35.0300, longitude=-80.0000,  # ~2.07 miles 
+            hour_open="06:00:00", hour_close="23:00:00",
+        )
+        self.charlie = Store.objects.create(
+            name="Charlie Grocer",
+            zip=99997, address="Charlie Ln",
+            latitude=35.0500, longitude=-80.0000,  # ~3.45 miles 
+            hour_open="06:00:00", hour_close="23:00:00",
+        )
+
+# Return the single clostest store to ZIP
+    @patch("api.views.pgeocode.Nominatim.query_postal_code", return_value=_fake_zip_record())
+    def test_nearest_returns_single_closest_with_distance(self, _mock):
+        res = self.client.get(reverse("store-nearest") + "?zip=12345")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["closest"]["name"], "Alpha Market")
+        self.assertIn("distance_mi", res.data["closest"])
+
+# Return all stores sorted by distance for a given ZIP
+    @patch("api.views.pgeocode.Nominatim.query_postal_code", return_value=_fake_zip_record())
+    def test_nearby_sorted_and_radius_filter(self, _mock):
+        # All (sorted by distance)
+        res = self.client.get(reverse("store-nearby") + "?zip=12345")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        names = [s["name"] for s in res.data["stores"]]
+        self.assertEqual(names, ["Alpha Market", "Bravo Foods", "Charlie Grocer"])
+
+        # Radius=2.0 mi: only Aplhas should remain
+        res2 = self.client.get(reverse("store-nearby") + "?zip=12345&radius=2.0")
+        self.assertEqual(res2.status_code, status.HTTP_200_OK)
+        self.assertEqual(res2.data["count"], 1)
+        self.assertEqual(res2.data["stores"][0]["name"], "Alpha Market")
+
+# Error handling and validation tests
+    def test_nearby_requires_valid_zip_length(self):
+        res = self.client.get(reverse("store-nearby") + "?zip=123")
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    @patch("api.views.pgeocode.Nominatim.query_postal_code",
+           return_value=SimpleNamespace(latitude=None, longitude=None))
+    def test_zip_not_found(self, _mock):
+        res = self.client.get(reverse("store-nearest") + "?zip=99999")
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
+
+    @patch("api.views.pgeocode.Nominatim.query_postal_code", return_value=_fake_zip_record())
+    def test_radius_must_be_numeric(self, _mock):
+        res = self.client.get(reverse("store-nearby") + "?zip=12345&radius=abc")
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    @patch("api.views.pgeocode.Nominatim.query_postal_code", return_value=_fake_zip_record())
+    def test_nearby_handles_stores_without_coordinates(self, _mock):
+        Store.objects.all().delete()
+        Store.objects.create(
+            name="NoCoords", zip=11111, address="X",
+            latitude=None, longitude=None,
+            hour_open="06:00:00", hour_close="23:00:00",
+        )
+        res = self.client.get(reverse("store-nearby") + "?zip=12345")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["count"], 0)
+        self.assertIsNone(res.data["closest"])
