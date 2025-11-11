@@ -6,7 +6,7 @@ from .models import Store, GroceryItem, Item
 from datetime import time
 from unittest.mock import patch
 from types import SimpleNamespace
-from .models import Store
+from .models import Store, Item, GroceryItem
 
 class StoreCRUDTests(TestCase):
     def setUp(self):
@@ -274,3 +274,97 @@ class StoreDistanceAPITests(APITestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.data["count"], 0)
         self.assertIsNone(res.data["closest"])
+
+
+# ------ SEARCH BY BRAND TESTS------
+
+class SearchTests(APITestCase):
+    def setUp(self):
+        # Sample stores
+        self.store_a = Store.objects.create(
+            name="Walmart Supercenter", zip=28262, address="7735 N Tryon St",
+            latitude=35.295361, longitude=-80.758278, hour_open="06:00:00", hour_close="23:00:00"
+        )
+        self.store_b = Store.objects.create(
+            name="Food Lion", zip=28262, address="9323 N Tryon St",
+            latitude=35.313821, longitude=-80.744602, hour_open="07:00:00", hour_close="23:00:00"
+        )
+
+        # Base items
+        self.apple  = Item.objects.create(name="apple")
+        self.banana = Item.objects.create(name="banana")
+
+        # Grocery items with brands
+        GroceryItem.objects.create(
+            store_id=self.store_a, item_id=self.apple,  name="Apple",
+            brand="Great Value", price=0.73, availability=49
+        )
+        GroceryItem.objects.create(
+            store_id=self.store_a, item_id=self.banana, name="Banana",
+            brand="Marketside", price=0.78, availability=55
+        )
+        GroceryItem.objects.create(
+            store_id=self.store_b, item_id=self.apple,  name="Apple",
+            brand="Nature's Promise", price=1.12, availability=15
+        )
+
+        self.url = "/api/grocery-items/search/"
+
+    # Branch search tests
+    def test_brand_search_returns_matches_case_insensitive_partial(self):
+        """Searching by brand (partial + case-insensitive) returns the right rows."""
+        res = self.client.get(self.url + "?q=great val")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        brands = [row.get("brand") for row in res.data]
+        self.assertIn("Great Value", brands)
+        self.assertNotIn("Nature's Promise", brands)
+
+        # case-insensitive check
+        res2 = self.client.get(self.url + "?q=GrEaT VaLuE")
+        self.assertEqual(res2.status_code, status.HTTP_200_OK)
+        brands2 = [row.get("brand") for row in res2.data]
+        self.assertIn("Great Value", brands2)
+
+    # Item name search tests
+    def test_item_name_search_still_works(self):
+        """Searching by item name still returns results (existing behavior preserved)."""
+        res = self.client.get(self.url + "?q=apple")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        names = [row.get("name") for row in res.data]
+        self.assertTrue(any(n and n.lower() == "apple" for n in names))
+
+    # Serializer validation
+    def test_search_includes_item_and_store_names_for_mapping(self):
+        """Serializer exposes item_name and store_name so frontend can map brand hits -> base item."""
+        res = self.client.get(self.url + "?q=value")  # hits "Great Value" Apple at Walmart
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertGreaterEqual(len(res.data), 1)
+
+        row = res.data[0]
+        # Verify core fields exist in response
+        for key in ["id", "name", "brand", "price", "availability", "item_id", "store_id", "item_name", "store_name"]:
+            self.assertIn(key, row, f"missing {key} in search row")
+        # Check mapping
+        self.assertEqual(row["item_name"], "apple")
+        self.assertIn(row["store_name"], ["Walmart Supercenter", "Food Lion"])
+
+    # Sorting
+    def test_sorting_by_brand_ascending(self):
+        """search supports ?sort=brand ascending."""
+        res = self.client.get(self.url + "?q=a&sort=brand")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        brands = [r["brand"] for r in res.data if r.get("brand")]
+        self.assertEqual(brands, sorted(brands, key=lambda s: s.lower()))
+
+    #  Non matching query test
+    def test_non_matching_query_returns_empty_list(self):
+        """Unknown brand/item yields an empty list (no 500s)."""
+        res = self.client.get(self.url + "?q=thisbranddoesnotexist")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data, [])
+
+    # No q param, returns all items (per your view)
+    def test_empty_query_returns_all_items(self):
+        res = self.client.get(self.url)  # no ?q=
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res.data), 3)
