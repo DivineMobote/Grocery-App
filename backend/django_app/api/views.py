@@ -13,6 +13,18 @@ class StoreViewSet(viewsets.ModelViewSet):
     queryset = Store.objects.all()
     serializer_class = StoreSerializers
 
+    def list(self, request, *args, **kwargs):
+        """Show all stores with hours and open/closed status."""
+        queryset = self.get_queryset()
+        serializer = self.get_serializer(queryset, many = True)
+        return Response(serializer.data, status = status.HTTP_200_OK)
+    
+    def retrieve(self, request, *args, **kwargs):
+        """Show single store detail with hours and status."""
+        store = self.get_object()
+        serializer = self.get_serializer(store)
+        return Response(serializer.data, status = status.HTTP_200_OK)
+
 class ItemViewSet(viewsets.ModelViewSet):
     queryset = Item.objects.all()
     serializer_class = ItemSerializer

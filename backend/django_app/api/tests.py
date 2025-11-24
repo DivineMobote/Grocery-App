@@ -191,3 +191,26 @@ class StoreSelectionTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertGreaterEqual(len(response.data), 1)
 
+class StoreHoursTests(APITestCase):
+    def setUp(self):
+        self.store = Store.objects.create(
+            name = "Test store",
+            zip=12345,
+            address = "123 Main St",
+            hour_open = time(6, 0),
+            hour_close = time(22, 0)
+        )
+    
+    def test_store_hours_displayed(self):
+        url = "/api/stores/"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("hour_open", response.data[0])
+        self.assertIn("hour_close", response.data[0])
+        self.assertIn("status", response.data[0])
+
+    def test_missing_hours(self):
+        store2 = Store.objects.create(name = "No Hours Store", zip = 99999, address = "N/A")
+        url = "/api/stores/"
+        response = self.client.get(url)
+        self.assertIn("Hours unavailable", str(response.data))

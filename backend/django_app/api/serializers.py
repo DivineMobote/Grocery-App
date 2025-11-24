@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import GroceryItem, Store, Item
+from datetime import datetime
 
 class StoreSerializers(serializers.ModelSerializer):
     class Meta:
@@ -37,3 +38,20 @@ class ItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
         fields = '__all__'
+
+class StoreSerializer(serializers.ModelSerializer):
+    status = serializers.SerializerMethodField()
+
+    class meta:
+        model = Store
+        fields = ['id', 'name', 'zip', 'address', 'hour_open', 'status']
+
+    def get_status(self, obj):
+        """Return whether the store is currenlty open or closed."""
+        now = datetime.now().time()
+        if obj.hour_open and obj.hour_close:
+            if obj.hour_open <= now <= obj.hour_close:
+                return "Open"
+            else:
+                return "closed"
+        return "Hours unavailable"
