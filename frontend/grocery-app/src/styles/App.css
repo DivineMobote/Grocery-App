@@ -116,18 +116,25 @@
 
 .search-item p, .list-item p{padding: 0 3px;}
 
-.search-item button, .list-item button{
+.search-item button, .list-item button, .settings-btn{
   display: block;
   margin: auto 5%;
   height: 5vh;
   width: 8vh;
   border: 0;
   background-color: var(--dark);
+  border-radius: 10px;
   color: white;
   font-size: x-large;
 }
 
-.search-item button:hover, .list-item button:hover {
+.settings-btn{
+  font-size: small;
+  width:fit-content;
+  font-weight: 600;
+}
+
+.search-item button:hover, .list-item button:hover, .settings-btn:hover {
   background-color: var(--dark-light);
 }
 
@@ -160,11 +167,33 @@
   background-color: var(--dark-light);
 }
 
+/*Settings menu*/
+
+.settings-menu {
+  background-color: var(--accent-light);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-checkbox-label{
+  display: inline-block;
+  padding: 1rem;
+  width: 15vw;
+}
+
+.settings-checkbox-label:hover{
+  background-color: var(--accent-white);
+}
+
+
+
 /* ==== ZIP CONTROLS ==== */
 .zip-section {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin: 0px 10px;
 }
 
 /* badge appears only when zip exists */
