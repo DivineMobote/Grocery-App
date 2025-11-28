@@ -7,12 +7,26 @@ class StoreSerializers(serializers.ModelSerializer):
         fields = '__all__'
 
 class GroceryItemSerializers(serializers.ModelSerializer):
+    item_name  = serializers.CharField(source="item_id.name", read_only=True)
+    store_name = serializers.CharField(source="store_id.name", read_only=True)
     price_display = serializers.SerializerMethodField()
     availability_display = serializers.SerializerMethodField()
 
     class Meta:
         model = GroceryItem
-        fields = '__all__'
+        fields = [
+            "id",
+            "name",
+            "brand",
+            "price",
+            "availability",
+            "item_id",
+            "store_id",
+            "item_name",
+            "store_name",
+            "price_display",
+            "availability_display",
+        ]
 
     def get_price_display(self, obj):
         return obj.price if obj.price is not None else "Not available"
@@ -31,9 +45,6 @@ class GroceryListSerializer(serializers.Serializer):
 
 
 class ItemSerializer(serializers.ModelSerializer):
-    model = Item
-    fiels = '__all__'
-
     class Meta:
         model = Item
         fields = '__all__'
