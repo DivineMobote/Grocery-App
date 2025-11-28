@@ -30,10 +30,8 @@ const ViewList = () => {
       const response = await axios.post(`${import.meta.env.VITE_API_URL}sort-lists/`, {items: itemNames});
 
       // Assign the store with the lowest total (response.data[0]) to cheapestStore.
-      const cheapestStore = response.data[0];
-
-      // Use navigate to send the cheapest store the ViewTotal page.
-      navigate('/total', { state: { cheapestStore} });
+      // Send the FULL array of stores (not just the first one)
+      navigate('/total', { state: { sortedStores: response.data } });
       //console.log("Store:" , cheapestStore);
       //console.log("Response: ", response.data);
     }
