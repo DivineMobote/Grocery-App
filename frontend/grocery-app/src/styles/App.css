@@ -268,27 +268,169 @@
   margin-left: 6px;
 }
 
-/* Total Page*/
-#total-page {
+/* ===== View Total page (Best Deal) ===== */
+
+.view-total-page {
+  max-width: 960px;
+  margin: 40px auto 60px;   
+  padding: 0 16px;
+  text-align: center;       
+}
+
+/* Main title */
+.best-deal-title {
+  color: var(--dark);
+  font-weight: 800;
+}
+
+/* Winner card */
+.best-deal-card {
+  max-width: 640px;
+  background: var(--accent-white);
+  border-color: #d7e8ff;
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(9, 35, 70, 0.08);
+  margin: 40 px auto 0;
+}
+
+/* Header strip  */
+.best-deal-header h2,
+.best-deal-header h5 {
+  color: var(--dark);        
+}
+
+/* Body of main card */
+.best-deal-body {
+  padding: 24px 24px 28px;
+  text-align: center;
+}
+
+/* Big price */
+.best-deal-price {
+  color: var(--dark-light);  
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+/* Address */
+.best-deal-address {
+  margin-bottom: 0;
+  color: #42526b;
+  
+}
+
+.view-total-page .best-deal-card {
+  max-width: 640px;
+  margin: 24px auto 0;   
+  float: none;
+}
+
+
+
+/* Other stores list */
+.other-stores-title {
+  color: #122044;
+  font-weight: 700;
+}
+
+.other-stores-list {
   display: flex;
-  flex-basis: 100%;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: center;
 }
 
-#total-box {
-  margin-top: 50px;
-  padding: 10px;
-  width: 40%;
-  border: 3px solid black;
-  text-align: center;
-  background-color: var(--accent-white);
+.other-store-col {
+  flex: 1 1 260px;
+  max-width: 300px;
 }
 
-#total-box p {
-  font-size: 18pt;
-  text-align: left;
+.other-store-card {
+  border-radius: 14px;
+  border: 1px solid #e4eefc;
+  background: #ffffff;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
+
+.other-store-card:hover {
+  background: #f5f9ff;
+  box-shadow: 0 6px 18px rgba(9, 35, 70, 0.06);
+}
+
+.other-store-name {
+  font-weight: 700;
+  color: #122044;
+}
+
+.other-store-address {
+  color: #5e6c84;
+}
+
+.other-store-price {
+  color: var(--dark-light);  
+  font-weight: 700;
+}
+
+/* Back button + empty state */
+
+.total-back-btn {
+  border-radius: 10px;
+  border: 1px solid #d7e8ff;
+  background: #ffffff;
+  color: #0d2c66;
+  padding: 8px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.total-back-btn:hover {
+  background: #eef5ff;
+}
+
+/* When no store has everything */
+.total-empty-card {
+  max-width: 600px;
+  margin: 60px auto 0;
+  padding: 24px 20px;
+  text-align: center;
+  border-radius: 14px;
+  border: 1px solid #d7e8ff;
+  background: #f5f9ff;
+}
+
+.total-empty-card h2 {
+  margin-bottom: 10px;
+  color: #122044;
+}
+
+.total-empty-card p {
+  margin-bottom: 18px;
+  color: #5e6c84;
+}
+
+/* Mobile tweaks */
+@media (max-width: 720px) {
+  .view-total-page {
+    padding: 0 12px 32px;
+  }
+
+  .best-deal-card {
+    border-radius: 16px;
+  }
+
+  .other-stores-list {
+    flex-direction: column;
+  }
+
+  .other-store-col {
+    max-width: 100%;
+  }
+
+  .best-deal-body {
+    text-align: center;
+  }
+}
+
 
 /* ========== STORES PAGE STYLES ========== */
 
