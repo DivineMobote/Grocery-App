@@ -260,3 +260,117 @@
   font-size: 18pt;
   text-align: left;
 }
+
+/* ========== STORES PAGE STYLES ========== */
+
+/* Page Container */
+.stores-wrap {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 0 16px 32px;
+}
+
+/* Title section  */
+.stores-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.icon-title-small { width: 22px; height: 22px; object-fit: contain; }
+
+/* Spacing helpers for icons */
+ .mr4 { margin-right: 4px; }
+
+/* Controls (radius + store count) */
+.stores-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+.radius-count { margin-left: auto; font-weight: 600; }
+
+/* Card base styles */
+.card {
+  border: 1px solid #e4eefc;
+  background: #f8fbff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 10px 0;
+}
+
+/* Closest Store block */
+.closest.card {
+  background: #eefaf1;               
+  border-color: #cfead7;
+}
+
+/* Layout for the closest store */
+.closest-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;     
+  width: 100%;
+  gap: 12px;
+}
+
+.closest-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.closest-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #51628d;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+
+.closest-name { font-size: 18px; font-weight: 800; margin-top: 2px; }
+.closest-sub  { display: flex; align-items: center; gap: 6px; color: #2c3e50; }
+.closest-hours{ font-size: 12px; color: #51628d; margin-top: 4px; }
+
+/* Distance badge  */
+.closest-distance-badge {
+  margin-left: auto;                 
+  background: #e9fbef;
+  color: #197a3e;
+  border: 1px solid #bce8c5;
+  border-radius: 12px;
+  font-weight: 800;
+  padding: 10px 14px;
+  min-width: 84px;
+  text-align: center;
+  line-height: 1.1;
+}
+.closest-distance-badge span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2c6841;
+}
+
+/* Icons */
+.icon-lg { width: 32px; height: 32px; object-fit: contain; }
+.icon-sm { width: 14px; height: 14px; object-fit: contain; }
+
+/* Table (All Stores section) */
+.table { border: 1px solid #e4eefc; border-radius: 10px; overflow: hidden; background: #fff; }
+.thead, .trow { display: grid; grid-template-columns: 1.1fr 2fr .8fr .9fr; gap: 8px; }
+.thead { background: var(--accent); font-weight: 800; padding: 10px 12px; }
+.trow { padding: 10px 12px; border-top: 1px solid #eef4ff; align-items: center; }
+.trow.empty { text-align: center; color: #51628d; }
+.cell.name { font-weight: 700; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .closest-content { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .closest-distance-badge { align-self: flex-end; }
+  .thead, .trow { grid-template-columns: 1.4fr 2.2fr .9fr; }
+  .thead > :last-child, .trow > :last-child { display: none; }
+}
+

@@ -7,11 +7,107 @@ from rest_framework import status
 from django.db.models import Q  # Added for Q
 from .models import Store, GroceryItem, Item
 from .serializers import StoreSerializers, GroceryItemSerializers, GroceryListSerializer, ItemSerializer
+from math import radians, sin, cos, sqrt, atan2
+import pgeocode # Added for geocoding and distance calculation 
+
+# Haversine distance in miles 
+def haversine_distance(lat1, lon1, lat2, lon2):
+    R = 3958.8  # Earth radius in miles
+    dlat = radians(lat2 - lat1)
+    dlon = radians(lon2 - lon1)
+    a = sin(dlat/2)**2 + cos(radians(lat1)) * cos(radians(lat2)) * sin(dlon/2)**2
+    c = 2 * atan2(sqrt(a), sqrt(1 - a))
+    return R * c 
 
 # Create your views here.
 class StoreViewSet(viewsets.ModelViewSet):
     queryset = Store.objects.all()
     serializer_class = StoreSerializers
+    
+    # Find the closest store to a Zip code
+    @action(detail=False, methods=['get'], url_path='nearest')
+    def nearest(self, request):
+        """
+         Return the single closest store to a given ZIP.
+        GET /api/stores/nearest/?zip=28223
+        """
+        zip_code = request.query_params.get('zip')
+        if not zip_code or len(zip_code) != 5:
+            return Response({"message": "Provide a valid 5-digit zip."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        nomi = pgeocode.Nominatim('us')
+        loc = nomi.query_postal_code(zip_code)
+        if loc is None or loc.latitude is None or loc.longitude is None:
+            return Response({"message": "ZIP not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        lat, lon = float(loc.latitude), float(loc.longitude)
+
+        candidates = []
+        for s in Store.objects.all():
+            if s.latitude is not None and s.longitude is not None:
+                dist = haversine_distance(lat, lon, float(s.latitude), float(s.longitude))
+                candidates.append((dist, s))
+
+        if not candidates:
+            return Response({"message": "No stores with coordinates available."},
+                            status=status.HTTP_200_OK)
+
+        candidates.sort(key=lambda x: x[0])
+        dist, store = candidates[0]
+
+        data = self.get_serializer(store).data
+        data["distance_mi"] = round(dist, 2)
+        return Response({"closest": data}, status=status.HTTP_200_OK)
+    
+    # List all stores from ZIP
+    @action(detail=False, methods=['get'], url_path='nearby')
+    def nearby(self, request):
+        """
+        Story 10: Return all stores sorted by distance for a given ZIP,
+        filtered by radius (miles).
+        GET /api/stores/nearby/?zip=28223&radius=10
+        If radius is excluded, returns all sorted.
+        """
+        zip_code = request.query_params.get('zip')
+        radius = request.query_params.get('radius')  # optional
+
+        if not zip_code or len(zip_code) != 5:
+            return Response({"message": "Provide a valid 5-digit zip."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        nomi = pgeocode.Nominatim('us')
+        loc = nomi.query_postal_code(zip_code)
+        if loc is None or loc.latitude is None or loc.longitude is None:
+            return Response({"message": "ZIP not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        lat, lon = float(loc.latitude), float(loc.longitude)
+        try:
+            radius = float(radius) if radius is not None else None
+        except ValueError:
+            return Response({"message": "radius must be a number (miles)."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        rows = []
+        for s in Store.objects.all():
+            if s.latitude is None or s.longitude is None:
+                continue
+            dist = haversine_distance(lat, lon, float(s.latitude), float(s.longitude))
+            if radius is None or dist <= radius:
+                rows.append({
+                    **self.get_serializer(s).data,
+                    "distance_mi": round(dist, 2)
+                })
+
+        rows.sort(key=lambda x: x["distance_mi"])
+        return Response({
+            "count": len(rows),
+            "zip": zip_code,
+            "radius": radius,
+            "stores": rows,
+            "closest": rows[0] if rows else None
+        }, status=status.HTTP_200_OK)
+
 
     def list(self, request, *args, **kwargs):
         """Show all stores with hours and open/closed status."""
@@ -188,3 +284,4 @@ class SortListView(APIView):
         
         # Return the sorted array to the frontend.
         return Response(sorted_totals)
+    
