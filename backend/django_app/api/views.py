@@ -245,6 +245,7 @@ class SortListView(APIView):
         for store in Store.objects.all():
             total = 0 # Each store's total price for the grocery list
             missing_items = False # Set to false. If any grocery item cannot be found for this store, set to true
+            item_breakdown = []
 
             """
                 A enhanced for loop is used to perform a query for each grocery item on the grocery list. For each item in
@@ -264,6 +265,26 @@ class SortListView(APIView):
 
                     # Add grocery item price to total.
                     total += grocery_item.price
+                    
+                     # Build availability display
+                    availability = grocery_item.availability
+                    if availability is None:
+                        availability_display = "Not available"
+                    elif availability == 0:
+                        availability_display = "Out of Stock"
+                    else:
+                        availability_display = f"In Stock ({availability})"
+
+                    # Add row to breakdown list
+                    item_breakdown.append({
+                        "item_name": item.name,
+                        "price": float(grocery_item.price),
+                        "availability": availability,
+                        "availability_display": availability_display,
+                    })
+
+
+
 
                 # If no associated item exists, then set missing_items to true and break for loop.
                 except(GroceryItem.DoesNotExist):
@@ -275,9 +296,11 @@ class SortListView(APIView):
 
                 # If all items have been found, create an object represnting this store and append it to the store_totals array.
                 store_totals.append({
+                    "store_id": store.id,
                     'store': store.name,
                     'address': store.address,
-                    'total_price': total
+                    "total_price": float(total),
+                    "items": item_breakdown,
                 })
         # After determing the totals for all relevent store, Use a lambda function to sort the store objects by total_price.
         sorted_totals = sorted(store_totals, key=lambda x: x['total_price'])
