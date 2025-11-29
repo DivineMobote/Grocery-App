@@ -8,7 +8,7 @@ import Stores from './pages/Stores'
 import Navbar from './components/Navbar'
 import {ListContextProvider} from './context/ListContext'
 import { SettingsContextProvider } from './context/settingsContext'
-import StoreBreakdown from './pages/StoreBreakdown';   // ✅ add this
+import StoreBreakdown from './pages/StoreBreakdown';   
 
 
 function App() {

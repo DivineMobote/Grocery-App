@@ -497,7 +497,7 @@
   background: #f5f9ff;
 }
 
-/* Make price & availability a tiny bit right-aligned for readability */
+/* Make price & availability readable */
 .sbt-row span:nth-child(2),
 .sbt-head span:nth-child(2),
 .sbt-row span:nth-child(3),
