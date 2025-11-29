@@ -7,18 +7,21 @@ import ViewTotal from './pages/ViewTotal'
 import Stores from './pages/Stores'
 import Navbar from './components/Navbar'
 import {ListContextProvider} from './context/ListContext'
+import { SettingsContextProvider } from './context/settingsContext'
 
 function App() {
   return (
     <div>
       <ListContextProvider>
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<Search/>}></Route>
-          <Route path="/list" element={<ViewList/>}></Route>
-          <Route path="/total" element={<ViewTotal/>}></Route>
-          <Route path="/stores" element={<Stores/>} />
-        </Routes>
+        <SettingsContextProvider>
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Search/>}></Route>
+            <Route path="/list" element={<ViewList/>}></Route>
+            <Route path="/total" element={<ViewTotal/>}></Route>
+            <Route path="/stores" element={<Stores/>} />
+          </Routes>
+        </SettingsContextProvider>
       </ListContextProvider>
     </div>
 )
