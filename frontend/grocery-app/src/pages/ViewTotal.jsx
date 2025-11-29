@@ -1,10 +1,15 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import '../styles/App.css';
 
 const ViewTotal = () => {
   const location = useLocation();
   const sortedStores = location.state?.sortedStores || [];
+  const navigate = useNavigate();
+  const openStoreDetails = (store) => {
+    if (!store.items || store.items.length === 0) return;
+    navigate('/breakdown', { state: { store } });
+  };
 
   // No store has all items
   if (!sortedStores || sortedStores.length === 0) {
@@ -31,7 +36,7 @@ const ViewTotal = () => {
       <h1 className="best-deal-title text-center mb-5">Best Deal Found!</h1>
 
       {/* Winner Card */}
-      <div className="card mx-auto shadow-lg border-success best-deal-card" style={{ maxWidth: '600px' }}>
+      <div className="card mx-auto shadow-lg border-success best-deal-card" style={{ maxWidth: '600px' }} onClick={() => openStoreDetails(cheapest)}>
         <div className="card-header best-deal-header">
           <h5>Cheapest store with <strong>ALL</strong> your items</h5>
           <h2 className="mb-0">{cheapest.store}</h2>
@@ -51,7 +56,7 @@ const ViewTotal = () => {
           <div className="row justify-content-center other-stores-list">
             {sortedStores.slice(1).map((store, index) => (
               <div key={index} className="col-md-4 mb-3 other-store-col">
-                <div className="card h-100 text-center other-store-card">
+                <div className="card h-100 text-center other-store-card" onClick={() => openStoreDetails(store)}>
                   <div className="card-body">
                     <h5 className="other-store-name">{store.store}</h5>
                     <p className="text-muted small other-store-address">{store.address}</p>

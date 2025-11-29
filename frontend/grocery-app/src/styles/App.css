@@ -290,7 +290,6 @@
   border-color: #d7e8ff;
   border-radius: 18px;
   box-shadow: 0 10px 26px rgba(9, 35, 70, 0.08);
-  margin: 40 px auto 0;
 }
 
 /* Header strip  */
@@ -318,7 +317,6 @@
   color: #42526b;
   
 }
-
 .view-total-page .best-deal-card {
   max-width: 640px;
   margin: 24px auto 0;   
@@ -430,6 +428,87 @@
     text-align: center;
   }
 }
+
+/* ===== Store Breakdown full page ===== */
+
+.store-breakdown-card-full {
+  max-width: 720px;
+  margin: 32px auto 48px;
+  padding: 24px 28px 32px;
+  background: var(--accent-white);
+  border-radius: 18px;
+  border: 1px solid #d7e8ff;
+  box-shadow: 0 10px 26px rgba(9, 35, 70, 0.08);
+}
+
+/* Title, store name, address, total */
+.store-breakdown-title {
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+
+.store-breakdown-address {
+  text-align: center;
+  color: #42526b;
+  margin-bottom: 4px;
+}
+
+.store-breakdown-total {
+  text-align: center;
+  font-weight: 600;
+  color: var(--dark-light);
+  margin-top: 8px;
+  margin-bottom: 18px;
+}
+
+/* Table wrapper */
+.store-breakdown-table {
+  border-radius: 12px;
+  border: 1px solid #e4eefc;
+  overflow: hidden;
+  background: #ffffff;
+  margin-top: 10px;
+  font-size: 0.95rem;
+}
+
+/* Header row */
+.sbt-head {
+  display: grid;
+  grid-template-columns: 1.6fr 0.8fr 1.3fr;
+  padding: 10px 16px;
+  background: var(--accent);
+  font-weight: 700;
+  color: #102347;
+}
+
+/* Data rows */
+.sbt-row {
+  display: grid;
+  grid-template-columns: 1.6fr 0.8fr 1.3fr;
+  padding: 8px 16px;
+  border-top: 1px solid #eef4ff;
+  align-items: center;
+}
+
+.sbt-row:nth-child(even) {
+  background: #f5f9ff;
+}
+
+/* Make price & availability a tiny bit right-aligned for readability */
+.sbt-row span:nth-child(2),
+.sbt-head span:nth-child(2),
+.sbt-row span:nth-child(3),
+.sbt-head span:nth-child(3) {
+  text-align: right;
+}
+
+.store-breakdown-card-full .total-back-btn {
+  margin-top: 20px;
+}
+
 
 
 /* ========== STORES PAGE STYLES ========== */
