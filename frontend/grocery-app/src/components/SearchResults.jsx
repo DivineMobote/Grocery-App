@@ -2,6 +2,7 @@ import React from 'react';
 import { useContext, useEffect, useMemo, useState } from "react";
 import { ITEMS } from '../items';
 import { ListContext } from "../context/ListContext";
+import { SettingsContext } from '../context/settingsContext';
 
 //  Base API URL
 const BASE_URL = import.meta.env.VITE_API_URL
@@ -9,6 +10,7 @@ const BASE_URL = import.meta.env.VITE_API_URL
 // ------------SearchResults Component-----------
 export default function SearchResults({ query }) {
   const { addToList } = useContext(ListContext);
+  const {glutenFree, dairyFree, vegan} = useContext(SettingsContext);
   const [apiHits, setApiHits] = useState([]);
   const q = (query || "").trim().toLowerCase();
 
@@ -43,7 +45,16 @@ export default function SearchResults({ query }) {
   const rows = useMemo(() => {
     // With an empty query, just show the base items 
     if (!q) {
-      return ITEMS.map(i => ({
+      return ITEMS.filter((i) => 
+        //Gluten-free filter
+        (glutenFree && i.tags.includes("gluten-free")) || !glutenFree
+      ).filter((i) => 
+        //Dairy-free filter
+        (dairyFree && i.tags.includes("dairy-free")) || !dairyFree
+      ).filter((i) => 
+        //Vegan filter
+        (vegan && i.tags.includes("vegan")) || !vegan
+      ).map(i => ({
         kind: "base",         // identifies local base item
         label: i.itemName,    // what we display in the list
         addId: i.id,          // the id we add to the list
@@ -54,6 +65,16 @@ export default function SearchResults({ query }) {
 
     // Local base items matching the query
     const base = ITEMS
+      .filter((i) => 
+        //Gluten-free filter
+        (glutenFree && i.tags.includes("gluten-free")) || !glutenFree
+      ).filter((i) => 
+        //Dairy-free filter
+        (dairyFree && i.tags.includes("dairy-free")) || !dairyFree
+      ).filter((i) => 
+        //Vegan filter
+        (vegan && i.tags.includes("vegan")) || !vegan
+      )
       .filter(i => i.itemName.toLowerCase().includes(q))
       .map(i => ({
         kind: "base",
