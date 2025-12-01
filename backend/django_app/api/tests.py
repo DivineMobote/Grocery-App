@@ -197,13 +197,13 @@ class StoreSelectionTests(APITestCase):
 class StoreHoursTests(APITestCase):
     def setUp(self):
         self.store = Store.objects.create(
-            name = "Test store",
+            name="Test store",
             zip=12345,
-            address = "123 Main St",
-            hour_open = time(6, 0),
-            hour_close = time(22, 0)
+            address="123 Main St",
+            hour_open=time(6, 0),
+            hour_close=time(22, 0)
         )
-    
+
     def test_store_hours_displayed(self):
         url = "/api/stores/"
         response = self.client.get(url)
@@ -213,28 +213,19 @@ class StoreHoursTests(APITestCase):
         self.assertIn("hour_close", first)
 
     def test_missing_hours(self):
-        Store.objects.create(
-            name="No Hours Store",
-            zip=99999,
-            address="N/A",
-            hour_open=time(0, 0),
-            hour_close=time(0, 0),
-        )
+        store2 = Store.objects.create(name = "No Hours Store", zip = 99999, address = "N/A")
         url = "/api/stores/"
         response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertGreaterEqual(len(response.data), 2)
-
+        self.assertIn("Hours unavailable", str(response.data))
+=======
 # ------ DISTANCE/ZIP TESTS------
 
-# Fake zip record that mimics pgeocode's return (has .latitude and .longitude)
 def _fake_zip_record():
-    return SimpleNamespace(latitude=35.0000, longitude=-80.0000)  
+    return SimpleNamespace(latitude=35.0000, longitude=-80.0000)
 
-# Tests for distance-based store endpoints
+
 class StoreDistanceAPITests(APITestCase):
     def setUp(self):
-        # Stores with known distances from the fake ZIP
         self.alpha = Store.objects.create(
             name="Alpha Market",
             zip=99999, address="Alpha Rd",
@@ -244,17 +235,16 @@ class StoreDistanceAPITests(APITestCase):
         self.bravo = Store.objects.create(
             name="Bravo Foods",
             zip=99998, address="Bravo Blvd",
-            latitude=35.0300, longitude=-80.0000,  # ~2.07 miles 
+            latitude=35.0300, longitude=-80.0000,
             hour_open="06:00:00", hour_close="23:00:00",
         )
         self.charlie = Store.objects.create(
             name="Charlie Grocer",
             zip=99997, address="Charlie Ln",
-            latitude=35.0500, longitude=-80.0000,  # ~3.45 miles 
+            latitude=35.0500, longitude=-80.0000,
             hour_open="06:00:00", hour_close="23:00:00",
         )
 
-# Return the single clostest store to ZIP
     @patch("api.views.pgeocode.Nominatim.query_postal_code", return_value=_fake_zip_record())
     def test_nearest_returns_single_closest_with_distance(self, _mock):
         res = self.client.get(reverse("store-nearest") + "?zip=12345")
@@ -262,22 +252,18 @@ class StoreDistanceAPITests(APITestCase):
         self.assertEqual(res.data["closest"]["name"], "Alpha Market")
         self.assertIn("distance_mi", res.data["closest"])
 
-# Return all stores sorted by distance for a given ZIP
     @patch("api.views.pgeocode.Nominatim.query_postal_code", return_value=_fake_zip_record())
     def test_nearby_sorted_and_radius_filter(self, _mock):
-        # All (sorted by distance)
         res = self.client.get(reverse("store-nearby") + "?zip=12345")
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         names = [s["name"] for s in res.data["stores"]]
         self.assertEqual(names, ["Alpha Market", "Bravo Foods", "Charlie Grocer"])
 
-        # Radius=2.0 mi: only Aplhas should remain
         res2 = self.client.get(reverse("store-nearby") + "?zip=12345&radius=2.0")
         self.assertEqual(res2.status_code, status.HTTP_200_OK)
         self.assertEqual(res2.data["count"], 1)
         self.assertEqual(res2.data["stores"][0]["name"], "Alpha Market")
 
-# Error handling and validation tests
     def test_nearby_requires_valid_zip_length(self):
         res = self.client.get(reverse("store-nearby") + "?zip=123")
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
@@ -399,3 +385,4 @@ class SearchTests(APITestCase):
         res = self.client.get(self.url)  # no ?q=
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(len(res.data), 3)
+>>>>>>> d532cae1dd09be16f665203c555b28bab58043bb
