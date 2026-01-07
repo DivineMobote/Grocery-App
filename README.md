@@ -2,6 +2,9 @@
 
 
 ## Team Members (Group 9):
+It is a collaborative capstone application developed by Group 9 at UNC Charlotte.
+
+Credit:
 Divine Mobote
 Wending Fang
 Giani Hill
